@@ -22,10 +22,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Prepare site
+      - name: Prepare site and cache-bust assets
         run: |
           mkdir -p _site
           cp index.html style.css app.js _site/
+          VERSION="${GITHUB_SHA}"
+          sed -i "s|href=\"style.css\"|href=\"style.css?v=${VERSION}\"|g" _site/index.html
+          sed -i "s|src=\"app.js\"|src=\"app.js?v=${VERSION}\"|g" _site/index.html
+          cat > _site/.nojekyll <<'EOF'
+          EOF
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
