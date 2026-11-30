@@ -1,0 +1,10 @@
+services:
+  codeforge-runner:
+    build: .
+    ports:
+      - "127.0.0.1:8788:8788"
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?Set RUNNER_TOKEN in .env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
