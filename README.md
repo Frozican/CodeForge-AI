@@ -1,14 +1,20 @@
 # CodeForge AI
 
-A GitHub Pages frontend starter for an AI software engineer that inspects a repository, generates multi-file changes, and can create a branch and pull request.
+CodeForge is a GitHub Pages coding-agent prototype: inspect a repository, ask an AI to implement a task across files, review editable proposed changes, then create a branch and pull request.
 
-## Architecture
-- Static frontend (GitHub Pages)
-- Cloudflare Worker AI proxy (API key stored as a Worker secret)
-- GitHub REST API for repository inspection and branch/commit/PR creation
+## Features
+- Repository context inspection through GitHub API
+- AI-generated multi-file implementation proposals
+- Review/edit proposed file contents and choose which files to include
+- Branch + pull-request workflow (never writes directly to the base branch)
+- Cloudflare Worker proxy keeps the AI provider key server-side
+- GitHub Actions deploys the static frontend to Pages and checks JS syntax
 
 ## Deploy the frontend
-Push the root files to a repository and enable GitHub Pages for the branch/root.
+1. Open **Settings → Pages** in this repository.
+2. Select **GitHub Actions** as the deployment source.
+3. Push to `main` or run **Deploy CodeForge AI to GitHub Pages** manually from the Actions tab.
+4. The deployed page should be available at the repository's GitHub Pages URL.
 
 ## Deploy the AI Worker
 Install Wrangler and log into Cloudflare:
@@ -19,24 +25,26 @@ wrangler login
 wrangler secret put AI_API_KEY
 wrangler deploy
 ```
-Store the provider key as a Worker secret only. Never put it in frontend files or wrangler.toml.
-Paste the deployed Worker URL into CodeForge Settings.
+Keep provider credentials in Worker secrets, never in the frontend or repository. Enter the deployed Worker URL in CodeForge Settings.
 
-## GitHub access
-This starter uses a GitHub token held in browser session storage. Use a fine-grained token limited to the target repository and minimum Contents and Pull Requests permissions. A production deployment should use a GitHub App and server-side installation-token exchange.
+## GitHub permissions
+Use a fine-grained personal access token limited to this repository with Contents read/write and Pull requests read/write. This starter stores it in browser session storage. A production version should use a GitHub App and server-side installation-token exchange.
 
-## Flow
-1. Configure backend, token, repository and base branch.
+## Usage
+1. Configure the Worker URL, GitHub token, repository and base branch.
 2. Describe a task.
-3. CodeForge reads project text files.
-4. The AI proposes complete file changes.
-5. Review the changes and create a branch and PR.
+3. CodeForge inspects repository files and sends relevant context to the AI.
+4. Review the proposed files, edit them in the review UI, and select files to include.
+5. Create a separate branch and PR, then run tests and review the diff before merging.
 
-## Limitations
-- Early prototype; parser expects fenced blocks labelled file: path.
-- Binary and large files are skipped.
-- The model does not execute tests.
-- Review generated changes before merging.
-- GitHub Pages cannot securely access GitHub Actions secrets.
-- Worker needs rate limiting, authentication and origin restrictions before production use.
-- Session storage is not a full security boundary.
+## Actions workflows
+- **Deploy CodeForge AI to GitHub Pages** deploys the root static site on pushes to `main`.
+- **CodeForge checks** validates JS syntax and required files on pushes and pull requests.
+
+## Limitations and security
+- This is a prototype, not a fully autonomous secure coding environment.
+- The model does not execute tests, build projects or run generated code.
+- Repository text and AI output should be treated as untrusted. Carefully review all generated changes.
+- Binary and large files are skipped during context gathering.
+- GitHub token session storage is not a security boundary; use a narrowly scoped token and revoke it when finished.
+- Worker endpoint needs authentication, rate limiting and restricted origins before production use.
