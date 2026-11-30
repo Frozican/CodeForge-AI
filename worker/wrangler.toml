@@ -1,0 +1,7 @@
+name = "codeforge-ai-worker"
+main = "src/index.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+AI_API_URL = "https://api.openai.com/v1/chat/completions"
+AI_MODEL = "gpt-4.1"
