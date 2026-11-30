@@ -1,23 +1,21 @@
 # CodeForge AI
 
-CodeForge is a GitHub Pages coding-agent prototype: inspect a repository, ask an AI to implement a task across files, review editable proposed changes, then create a branch and pull request.
+CodeForge is a repository-aware coding-agent prototype for GitHub Pages. It uses a Cloudflare Worker as its AI proxy, provides iterative file-context tools, proposes multi-file changes, and creates a review PR.
 
-## Features
-- Repository context inspection through GitHub API
-- Iterative tool-driven agent workflow (file listing, reading and text search)\n- AI-generated multi-file implementation proposals
-- Review/edit proposed file contents and choose which files to include
-- Branch + pull-request workflow (never writes directly to the base branch)
-- Cloudflare Worker proxy keeps the AI provider key server-side
-- GitHub Actions deploys the static frontend to Pages and checks JS syntax
+## Current agent capabilities
+- Snapshot-based repository context reading and literal search
+- Tool-call iteration and task planning
+- Complete multi-file proposals and review
+- PR-based change workflow
+- Cloudflare Worker keeps provider key server-side
 
-## Deploy the frontend
-1. Open **Settings → Pages** in this repository.
-2. Select **GitHub Actions** as the deployment source.
-3. Push to `main` or run **Deploy CodeForge AI to GitHub Pages** manually from the Actions tab.
-4. The deployed page should be available at the repository's GitHub Pages URL.
+## Deploy the static frontend
+1. Open **Settings → Pages** and select GitHub Actions.
+2. Push to main or manually run the Pages workflow.
+3. Pages publishes the static frontend.
 
-## Deploy the AI Worker
-Install Wrangler and log into Cloudflare:
+## AI Worker
+Install Wrangler, authenticate, configure the provider key, and deploy:
 ```sh
 cd worker
 npm install -g wrangler
@@ -25,26 +23,17 @@ wrangler login
 wrangler secret put AI_API_KEY
 wrangler deploy
 ```
-Keep provider credentials in Worker secrets, never in the frontend or repository. Enter the deployed Worker URL in CodeForge Settings.
+Configure the Worker URL in the frontend.
 
-## GitHub permissions
-Use a fine-grained personal access token limited to this repository with Contents read/write and Pull requests read/write. This starter stores it in browser session storage. A production version should use a GitHub App and server-side installation-token exchange.
+## Optional sandbox runner prototype
+The runner files in `runner/` are an experimental, separate Docker-based service. They are **not yet wired into the Worker agent loop** and should not be exposed publicly. It uses Docker containers without network access, with CPU/memory/time limits. Mounting the Docker socket is a high-privilege operation; deploy it only on a dedicated host and never on a machine containing sensitive data. It requires Docker and a secret RUNNER_TOKEN. Before production, add authenticated access, request allowlists, origin protections, resource cleanup and a hardened isolation boundary.
 
-## Usage
-1. Configure the Worker URL, GitHub token, repository and base branch.
-2. Describe a task.
-3. CodeForge inspects repository files and sends relevant context to the AI.
-4. Review the proposed files, edit them in the review UI, and select files to include.
-5. Create a separate branch and PR, then run tests and review the diff before merging.
+## GitHub token
+Use a fine-grained token restricted to the repository, with the minimum permissions required for Contents and Pull Requests. It is stored in browser session storage in this prototype; this is not a secure boundary. Consider revoking it after use.
 
-## Actions workflows
-- **Deploy CodeForge AI to GitHub Pages** deploys the root static site on pushes to `main`.
-- **CodeForge checks** validates JS syntax and required files on pushes and pull requests.
-
-## Limitations and security
-- This is a prototype, not a fully autonomous secure coding environment.
-- The model does not execute tests, build projects or run generated code; its agent tools operate on the supplied text context only.
-- Repository text and AI output should be treated as untrusted. Carefully review all generated changes.
-- Binary and large files are skipped during context gathering.
-- GitHub token session storage is not a security boundary; use a narrowly scoped token and revoke it when finished.
-- Worker endpoint needs authentication, rate limiting and restricted origins before production use.
+## Limitations
+- The agent only sees files supplied in the context snapshot.
+- It does not have a general-purpose terminal connected yet; the runner prototype is not integrated.
+- No live IDE, debugger, browser automation, package installation or networked execution.
+- Review generated changes and run tests yourself.
+- Worker authentication, rate limiting and restricted origins are needed before production.
