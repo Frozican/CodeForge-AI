@@ -24,15 +24,26 @@ CodeForge is a repository-aware coding-agent prototype for GitHub Pages. It uses
 3. Pages publishes the static frontend.
 
 ## AI Worker
-Install Wrangler, authenticate, configure the provider key, and deploy:
+### No personal AI key mode (Workers AI)
+
+The Worker is configured with the Cloudflare Workers AI binding. In this mode, the end user does not enter a model API key. You still need to deploy the Worker from a Cloudflare account with Workers AI available:
+
 ```sh
 cd worker
 npm install -g wrangler
 wrangler login
-wrangler secret put AI_API_KEY
 wrangler deploy
 ```
-Configure the Worker URL in the frontend.
+
+Then set the deployed Worker URL in CodeForge Settings. No `AI_API_KEY` secret is required for this mode.
+
+### Optional external provider
+
+If you want to use an external provider instead, configure the Worker secret `AI_API_KEY` and the model/endpoint variables. Keep secrets out of the repository.
+
+### GitHub Actions deployment
+
+The workflow `.github/workflows/deploy-worker.yml` deploys the Worker when Worker files change or when manually triggered. Configure repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` first. The first deployment still requires an authorized Cloudflare account.
 
 ## Optional sandbox runner prototype
 The runner files in `runner/` are an experimental, separate Docker-based service. They are **not yet wired into the Worker agent loop** and should not be exposed publicly. It uses Docker containers without network access, with CPU/memory/time limits. Mounting the Docker socket is a high-privilege operation; deploy it only on a dedicated host and never on a machine containing sensitive data. It requires Docker and a secret RUNNER_TOKEN. Before production, add authenticated access, request allowlists, origin protections, resource cleanup and a hardened isolation boundary.
