@@ -4,7 +4,7 @@ CodeForge is a GitHub Pages coding-agent prototype: inspect a repository, ask an
 
 ## Features
 - Repository context inspection through GitHub API
-- AI-generated multi-file implementation proposals
+- Iterative tool-driven agent workflow (file listing, reading and text search)\n- AI-generated multi-file implementation proposals
 - Review/edit proposed file contents and choose which files to include
 - Branch + pull-request workflow (never writes directly to the base branch)
 - Cloudflare Worker proxy keeps the AI provider key server-side
@@ -43,7 +43,7 @@ Use a fine-grained personal access token limited to this repository with Content
 
 ## Limitations and security
 - This is a prototype, not a fully autonomous secure coding environment.
-- The model does not execute tests, build projects or run generated code.
+- The model does not execute tests, build projects or run generated code; its agent tools operate on the supplied text context only.
 - Repository text and AI output should be treated as untrusted. Carefully review all generated changes.
 - Binary and large files are skipped during context gathering.
 - GitHub token session storage is not a security boundary; use a narrowly scoped token and revoke it when finished.
