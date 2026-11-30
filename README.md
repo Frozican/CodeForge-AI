@@ -1,6 +1,15 @@
 # CodeForge AI
 
+CodeForge is evolving toward a multi-step repository coding agent. The Worker agent now has an iterative inspect/search/read/self-review/submit workflow and submits complete file replacements for a human review stage. It still cannot run a terminal or tests in the current deployment.
+
 CodeForge is a repository-aware coding-agent prototype for GitHub Pages. It uses a Cloudflare Worker as its AI proxy, provides iterative file-context tools, proposes multi-file changes, and creates a review PR.
+
+## Agent workflow
+- Multi-round model tool calls instead of a single response
+- Repository path listing, file reading and literal search tools
+- Plan, implementation, self-review and final submission stages
+- Reviewable file replacements with a PR-oriented workflow
+- Context snapshot prioritizes likely project entry points and excludes common generated/lock files
 
 ## Current agent capabilities
 - Snapshot-based repository context reading and literal search
@@ -28,11 +37,11 @@ Configure the Worker URL in the frontend.
 ## Optional sandbox runner prototype
 The runner files in `runner/` are an experimental, separate Docker-based service. They are **not yet wired into the Worker agent loop** and should not be exposed publicly. It uses Docker containers without network access, with CPU/memory/time limits. Mounting the Docker socket is a high-privilege operation; deploy it only on a dedicated host and never on a machine containing sensitive data. It requires Docker and a secret RUNNER_TOKEN. Before production, add authenticated access, request allowlists, origin protections, resource cleanup and a hardened isolation boundary.
 
-## GitHub token
-Use a fine-grained token restricted to the repository, with the minimum permissions required for Contents and Pull Requests. It is stored in browser session storage in this prototype; this is not a secure boundary. Consider revoking it after use.
+## GitHub authorization
+The current prototype still uses a manually supplied GitHub token. A true OAuth/device authorization flow requires configuring a GitHub OAuth App (including its public client ID and authorization settings); it is not implemented yet. Do not treat browser session storage as a secure token vault.
 
 ## Limitations
-- The agent only sees files supplied in the context snapshot.
+- The agent only sees files supplied in the context snapshot (currently a capped, prioritized snapshot).
 - It does not have a general-purpose terminal connected yet; the runner prototype is not integrated.
 - No live IDE, debugger, browser automation, package installation or networked execution.
 - Review generated changes and run tests yourself.
