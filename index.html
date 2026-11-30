@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeForge AI</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="app">
+<aside class="sidebar"><div class="brand"><div class="logo">⌘</div><div><b>CodeForge</b><small>AI SOFTWARE ENGINEER</small></div></div>
+<div class="side-label">WORKSPACE</div><button class="nav active">✦ &nbsp; AI Engineer</button>
+<div class="side-label">CONNECTED REPOSITORY</div><div class="repo-card"><span>◉</span><div><b id="repoLabel">No repository</b><small id="branchLabel">Select a repo to begin</small></div></div>
+<div class="side-label">SESSION</div><button class="nav" id="clearBtn">＋ &nbsp; New task</button>
+<div class="side-bottom"><span class="status-dot"></span> Local session</div></aside>
+<main><header><div><span class="crumb">Workspace / </span><b>AI Engineer</b></div><button class="outline" id="settingsBtn">⚙ Settings</button></header>
+<section class="welcome" id="welcome"><div class="hero-icon">✦</div><h1>What are we <span>building?</span></h1><p>Connect a repository, describe your task, and let CodeForge plan and implement code changes.</p>
+<div class="suggestions"><button class="suggestion" data-prompt="Review this repository and identify the most important bugs and improvements.">⌕ <b>Review code</b><small>Find bugs and improvements</small></button><button class="suggestion" data-prompt="Build the feature I describe. First inspect the project and create a concise implementation plan.">▧ <b>Build a feature</b><small>Plan and implement</small></button><button class="suggestion" data-prompt="Refactor this project for maintainability without changing its behavior.">⟳ <b>Refactor</b><small>Improve code structure</small></button></div></section>
+<section class="conversation" id="conversation" hidden></section>
+<div class="composer-wrap"><div class="composer"><textarea id="prompt" rows="3" placeholder="Describe the code change you want…"></textarea><div class="composer-bottom"><div><button class="outline small" id="repoBtn">◉ Connect repository</button><span id="repoHint" class="hint">No repo selected</span></div><button class="send" id="sendBtn">Run task ↑</button></div></div><p class="disclaimer">Review generated changes before merging. CodeForge never pushes directly to your default branch.</p></div>
+</main></div>
+<div class="modal-backdrop" id="modal" hidden><div class="modal"><div class="modal-head"><h2>Settings & repository</h2><button id="closeModal" class="outline">✕</button></div>
+<label>AI backend URL <input id="backend" placeholder="https://your-worker.example.workers.dev"></label><p class="help">Your AI key is stored as a server-side secret in the backend deployment, not in this page.</p>
+<label>GitHub personal access token <input id="githubToken" type="password" placeholder="Token with access to the target repository"></label><p class="help">Session-only. Use the narrowest permissions possible. This starter uses a token to read the repo and create a branch/PR.</p>
+<label>Repository (owner/name) <input id="repository" placeholder="owner/repository"></label><label>Base branch <input id="baseBranch" value="main"></label>
+<div class="modal-actions"><button class="outline" id="saveSettings">Save session settings</button></div><p class="help">Settings are held in this browser session. They are not committed to the repository.</p></div></div>
+<script src="app.js"></script></body></html>
